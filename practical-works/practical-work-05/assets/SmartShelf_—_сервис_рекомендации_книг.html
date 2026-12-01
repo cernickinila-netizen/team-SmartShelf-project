@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SmartShelf — сервис рекомендации книг</title>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--ink:#23262d;--mut:#6b7280;--line:#e2e5ea;--acc:#188078;--accl:#d6efec;--warn:#fff6d8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171c;--card:#1d2127;--ink:#e8eaee;--mut:#9aa3af;--line:#2d333b;--acc:#3fb8ad;--accl:#173b38;--warn:#3a3318}}
+:root[data-theme="dark"]{--bg:#14171c;--card:#1d2127;--ink:#e8eaee;--mut:#9aa3af;--line:#2d333b;--acc:#3fb8ad;--accl:#173b38;--warn:#3a3318}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#app{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;background:var(--bg)}
+main{flex:1;padding:16px 16px 90px}h1{font-size:26px;margin:0 0 12px}h2{font-size:19px;margin:20px 0 10px}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:12px}.top h1{margin:0;flex:1}
+button{font:inherit;cursor:pointer;border:1.5px solid var(--acc);background:var(--card);color:var(--acc);border-radius:24px;padding:10px 16px;font-weight:600}
+button.p{background:var(--acc);color:#fff}button.w{width:100%;padding:14px}button.s{padding:6px 12px;font-size:14px}
+button.i{border-radius:50%;width:40px;height:40px;padding:0}
+input,select,textarea{font:inherit;width:100%;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+label{font-size:14px;color:var(--mut);display:block;margin:12px 0 4px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chips.h{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px}
+.ch{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:6px 14px;font-weight:500;white-space:nowrap;font-size:15px}
+.ch.on{background:var(--accl);border-color:var(--acc);font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.row{display:flex;gap:12px;margin-bottom:10px;align-items:center}.row .t{flex:1;min-width:0}.row b{display:block}
+.cv{flex:none;width:64px;height:92px;border-radius:6px;color:#fff;display:flex;align-items:flex-end;padding:6px;font-size:11px;font-weight:700;text-shadow:0 1px 2px #0006;overflow:hidden}
+.cv.l{width:130px;height:190px;font-size:15px}.cv.m{width:150px;height:210px;font-size:15px}
+.mut{color:var(--mut);font-size:14px}.st{color:#e8a817;letter-spacing:1px}
+.rec{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px}.rec .card{flex:none;width:170px}
+.why{background:var(--warn);border-radius:8px;padding:6px 8px;font-size:13px;margin:8px 0}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tile{padding:22px 10px;text-align:center;font-weight:700;border-radius:14px;border:1px solid var(--line);background:var(--accl);color:var(--ink)}
+nav{position:sticky;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;border:0;border-radius:0;background:none;color:var(--mut);padding:12px 4px;font-size:13px}nav button.on{color:var(--acc)}
+.seg{display:flex;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:3px;margin-bottom:12px}.seg button{flex:1;border:0;border-radius:11px;padding:10px 4px;font-size:14px;color:var(--ink);background:none}.seg button.on{background:var(--accl);color:var(--acc)}
+.sheet{position:fixed;inset:0;background:#0007;display:flex;align-items:flex-end;justify-content:center;z-index:9}.sheet>div{background:var(--card);width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px))}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:20px;z-index:10;font-size:14px}
+.logo{text-align:center;font-size:38px;font-weight:800;color:var(--acc);margin:48px 0 4px}.err{color:#d63a3a;font-size:14px;margin:8px 0}
+.back{background:none;border:0;color:var(--ink);font-size:26px;padding:0 8px}
+a.l{color:var(--acc);font-size:14px;float:right;margin-top:10px;cursor:pointer}
+</style></head><body><div id="app"></div>
+<script>
+var B=[
+[1,"Мы","Е. Замятин",["Антиутопия","Классика"],["Бумага","E-book"],4.5,"Роман о государстве, где всё подчинено расчёту, и о человеке, который начинает сомневаться."],
+[2,"1984","Дж. Оруэлл",["Антиутопия","Классика"],["Бумага","E-book","Аудио"],4.7,"Тоталитарное общество будущего и попытка сохранить собственные мысли."],
+[3,"Дюна","Ф. Герберт",["Фантастика"],["Бумага","E-book","Аудио"],4.6,"Эпос о далёкой планете, политике и борьбе за ценный ресурс."],
+[4,"Пикник на обочине","Стругацкие",["Фантастика","Антиутопия"],["Бумага","E-book"],4.5,"Сталкеры исследуют загадочные зоны, оставленные пришельцами."],
+[5,"Мастер и Маргарита","М. Булгаков",["Классика","Роман"],["Бумага","E-book","Аудио"],4.8,"Москва 1930-х, визит загадочного гостя и история любви."],
+[6,"Преступление и наказание","Ф. Достоевский",["Классика","Психология"],["Бумага","E-book"],4.6,"Студент совершает преступление и переживает его последствия."],
+[7,"Убийство в «Восточном экспрессе»","А. Кристи",["Детектив"],["Бумага","Аудио"],4.5,"Загадочное убийство в поезде, застрявшем в снегах."],
+[8,"Хоббит","Дж. Толкин",["Фэнтези"],["Бумага","E-book","Аудио"],4.7,"Путешествие неприметного героя с отрядом гномов к сокровищам дракона."],
+[9,"Гарри Поттер и философский камень","Дж. Роулинг",["Фэнтези"],["Бумага","E-book","Аудио"],4.8,"Мальчик узнаёт, что он волшебник, и отправляется в школу магии."],
+[10,"Думай медленно… решай быстро","Д. Канеман",["Психология","Научпоп"],["Бумага","E-book"],4.4,"О двух системах мышления и ошибках, в которые мы попадаем."],
+[11,"Краткая история времени","С. Хокинг",["Научпоп"],["Бумага","E-book"],4.3,"Популярный рассказ о Вселенной, времени и чёрных дырах."],
+[12,"Гордость и предубеждение","Дж. Остин",["Роман","Классика"],["Бумага","E-book"],4.6,"Любовь и недоразумения в английской провинции начала XIX века."],
+[13,"Скотный двор","Дж. Оруэлл",["Антиутопия","Классика"],["Бумага","E-book","Аудио"],4.5,"Притча о животных, взбунтовавшихся против хозяина."],
+[14,"Тень ветра","К. Сафон",["Детектив","Роман"],["Бумага","E-book"],4.5,"Мальчик находит книгу и пытается раскрыть тайну её автора."]];
+var G=["Антиутопия","Фантастика","Классика","Фэнтези","Детектив","Психология","Научпоп","Роман"],FM=["Бумага","E-book","Аудио"];
+var MOODS={"Уютное":[8,9,12,7],"Мотивация":[10,5,6],"Погрузиться":[3,2,4,6,14],"Лёгкое":[9,7,8,12]};
+var THEMES={"Для экзаменов":[1,5,6,13,12],"Что почитать зимой":[8,3,14,12,5,7]};
+var SEED=[["Анна",5,"Читается на одном дыхании."],["Игорь",4,"Хорошая книга, но местами тяжёлая."]];
+var L={want:"Хочу прочитать",now:"Читаю",done:"Прочитано"};
+var S={user:null,view:"login",mode:"in",tab:"want",book:null,prefs:[],favs:[],lists:{want:[],now:[],done:[]},shelves:{},rate:{},rev:{},hidden:[],liked:[],mood:null,q:"",g:"",f:"",sheet:0,back:"home",theme:null,err:"",toast:"",prev:"home"};
+function load(){try{var d=JSON.parse(localStorage.getItem("ss")||"null");if(d)for(var k in d)S[k]=d[k]}catch(e){}}
+function save(){try{localStorage.setItem("ss",JSON.stringify({user:S.user,prefs:S.prefs,favs:S.favs,lists:S.lists,shelves:S.shelves,rate:S.rate,rev:S.rev,hidden:S.hidden,liked:S.liked}))}catch(e){}}
+function bk(id){return B[id-1]}
+function cv(b,c,x){var h=b[0]*47%360;return '<div class="cv '+(c||"")+'" style="'+(x||"")+'background:linear-gradient(135deg,hsl('+h+' 55% 62%),hsl('+(h+40)+' 50% 45%))">'+b[1]+'</div>'}
+function stars(n){var s="";for(var i=1;i<=5;i++)s+=i<=Math.round(n)?"★":"☆";return '<span class="st">'+s+'</span>'}
+function status(id){for(var k in S.lists)if(S.lists[k].indexOf(id)>-1)return k;return null}
+function go(v,x){S.prev=S.view;S.view=v;S.err="";if(x!==undefined)S.book=x;window.scrollTo(0,0);R()}
+function tst(t){S.toast=t;R();setTimeout(function(){S.toast="";R()},1800)}
+function setSt(id,k){for(var j in S.lists)S.lists[j]=S.lists[j].filter(function(x){return x!=id});if(k)S.lists[k].push(id);save()}
+function recs(){var gs=[];S.liked.concat(S.favs).forEach(function(i){gs=gs.concat(bk(i)[3])});
+ return B.filter(function(b){return S.hidden.indexOf(b[0])<0&&!status(b[0])&&(!S.mood||MOODS[S.mood].indexOf(b[0])>-1)}).map(function(b){
+ var m=b[3].filter(function(g){return S.prefs.indexOf(g)>-1}),n=b[3].filter(function(g){return gs.indexOf(g)>-1});
+ return{b:b,s:m.length*2+n.length+b[5]/5,w:m.length?"Вы любите жанр «"+m[0]+"»":n.length?"Похоже на книги, которые вам понравились":"Высокий рейтинг: "+b[5]}}).sort(function(a,c){return c.s-a.s})}
+function rowBook(b,extra){return '<div class="row card" data-a="open" data-v="'+b[0]+'">'+cv(b)+'<div class="t"><b>'+b[1]+'</b><span class="mut">'+b[2]+'</span><div>'+stars(b[5])+' <span class="mut">'+b[5]+'</span></div>'+(extra||"")+'</div></div>'}
+function nav(a){return '<nav>'+[["home","Главная"],["search","Поиск"],["mine","Мои книги"],["prof","Профиль"]].map(function(x){return '<button class="'+(a==x[0]?"on":"")+'" data-a="go" data-v="'+x[0]+'">'+x[1]+'</button>'}).join("")+'</nav>'}
+function chips(list,sel,act,multi){return '<div class="chips">'+list.map(function(g){return '<button class="ch '+(sel.indexOf(g)>-1?"on":"")+'" data-a="'+act+'" data-v="'+g+'">'+g+'</button>'}).join("")+'</div>'}
+var V={
+login:function(){var r=S.mode=="up";return '<main><div class="logo">SmartShelf</div><p class="mut" style="text-align:center">Книги, которые вам подойдут</p>'+
+ '<div class="seg"><button class="'+(r?"":"on")+'" data-a="mode" data-v="in">Вход</button><button class="'+(r?"on":"")+'" data-a="mode" data-v="up">Регистрация</button></div>'+
+ '<label>E-mail</label><input id="em" type="email" placeholder="name@mail.ru"><label>Пароль</label><input id="pw" type="password" placeholder="не короче 4 символов">'+
+ (r?"":'<a class="l" data-a="go" data-v="reset">Забыли пароль?</a><div style="clear:both"></div>')+'<div class="err">'+S.err+'</div>'+
+ '<button class="p w" data-a="auth">'+(r?"Создать аккаунт":"Войти")+'</button><p class="mut" style="text-align:center;margin-top:24px">Базовая версия бесплатна: списки, рекомендации и поиск — без оплаты</p></main>'},
+reset:function(){return '<main><div class="top"><button class="back" data-a="go" data-v="login">‹</button><h1>Восстановление пароля</h1></div><p class="mut">Введите e-mail, мы отправим ссылку для создания нового пароля.</p><label>E-mail</label><input id="em2" type="email"><div class="err">'+S.err+'</div><button class="p w" data-a="reset">Отправить ссылку</button></main>'},
+onb:function(){return '<main><div class="top"><h1>Ваши вкусы</h1><span class="mut">Шаг 1 из 2</span></div><div style="height:6px;border-radius:3px;background:var(--line);margin-bottom:16px"><div style="width:50%;height:100%;border-radius:3px;background:var(--acc)"></div></div>'+
+ '<h2 style="margin-top:0">Что вы любите читать?</h2>'+chips(G,S.prefs,"pref")+'<h2>Любимые книги</h2><p class="mut">Отметьте книги, которые вам понравились</p><div class="chips">'+B.map(function(b){return '<button class="ch '+(S.favs.indexOf(b[0])>-1?"on":"")+'" data-a="fav" data-v="'+b[0]+'">'+b[1]+'</button>'}).join("")+'</div>'+
+ '<button class="p w" style="margin-top:24px" data-a="onbdone">Продолжить</button><p style="text-align:center"><a class="l" style="float:none" data-a="onbdone">Пропустить</a></p></main>'},
+home:function(){var r=recs();return '<main><div class="top"><h1>Для вас</h1><button class="i" data-a="go" data-v="search">⌕</button><button class="i" data-a="go" data-v="prof">☺</button></div>'+
+ '<p class="mut" style="margin:0 0 6px">Подобрать по настроению</p><div class="chips h">'+Object.keys(MOODS).map(function(m){return '<button class="ch '+(S.mood==m?"on":"")+'" data-a="mood" data-v="'+m+'">'+m+'</button>'}).join("")+'</div>'+
+ '<h2>Рекомендуем вам</h2>'+(r.length?'<div class="rec">'+r.slice(0,8).map(function(x){return '<div class="card"><div data-a="open" data-v="'+x.b[0]+'">'+cv(x.b,"m","width:100%;")+'<b style="display:block;margin-top:8px">'+x.b[1]+'</b><span class="mut">'+x.b[2]+'</span><div>'+stars(x.b[5])+'</div></div><div class="why">'+x.w+'</div><div class="chips"><button class="ch on" data-a="like" data-v="'+x.b[0]+'">Нравится</button><button class="ch" data-a="hide" data-v="'+x.b[0]+'">Не интересно</button></div></div>'}).join("")+'</div>':'<p class="mut">Пока нет подходящих книг. Попробуйте другое настроение.</p>')+
+ '<h2>Подборки</h2><div class="tiles">'+Object.keys(THEMES).map(function(t){return '<div class="tile" data-a="theme" data-v="'+t+'">'+t+'</div>'}).join("")+'</div></main>'+nav("home")},
+theme:function(){var t=S.theme;return '<main><div class="top"><button class="back" data-a="go" data-v="home">‹</button><h1>'+t+'</h1></div>'+THEMES[t].map(function(i){return rowBook(bk(i))}).join("")+'</main>'+nav("home")},
+search:function(){return '<main><h1>Поиск</h1><input id="q" placeholder="Название или автор" value="'+S.q+'"><div class="chips" style="margin:10px 0"><select id="fg" style="width:auto"><option value="">Жанр: все</option>'+G.map(function(g){return '<option'+(S.g==g?" selected":"")+'>'+g+'</option>'}).join("")+'</select><select id="ff" style="width:auto"><option value="">Формат: все</option>'+FM.map(function(g){return '<option'+(S.f==g?" selected":"")+'>'+g+'</option>'}).join("")+'</select></div><div id="res">'+res()+'</div></main>'+nav("search")},
+book:function(){var b=bk(S.book),st=status(b[0]),u=S.rate[b[0]],rv=(S.rev[b[0]]||[]).concat(SEED),sim=B.filter(function(x){return x[0]!=b[0]&&x[3].some(function(g){return b[3].indexOf(g)>-1})}).slice(0,5);
+ return '<main><div class="top"><button class="back" data-a="go" data-v="'+(S.back)+'">‹</button><h1 style="font-size:20px">Карточка книги</h1><button class="s" data-a="share1">Поделиться</button></div>'+
+ '<div class="row" style="align-items:flex-start">'+cv(b,"l")+'<div class="t"><h1 style="font-size:22px;margin:0">'+b[1]+'</h1><span class="mut">'+b[2]+'</span><div>'+stars(b[5])+' '+b[5]+'</div><div class="chips" style="margin-top:8px">'+b[3].map(function(g){return '<span class="ch">'+g+'</span>'}).join("")+'</div><div class="chips" style="margin-top:6px">'+b[4].map(function(g){return '<span class="ch">'+g+'</span>'}).join("")+'</div></div></div>'+
+ '<div class="row"><button class="p" style="flex:1" data-a="sheet">'+(st?L[st]:"Хочу прочитать")+' ▾</button></div>'+
+ '<h2 style="margin-top:8px">Ваша оценка</h2><div>'+[1,2,3,4,5].map(function(i){return '<button class="i" style="margin-right:6px;'+(u>=i?"background:var(--accl)":"")+'" data-a="rate" data-v="'+i+'">'+i+'</button>'}).join("")+'</div>'+
+ '<h2>Описание</h2><p>'+b[6]+'</p><h2>Похожие книги</h2><div class="rec">'+sim.map(function(x){return '<div style="flex:none;width:100px" data-a="open" data-v="'+x[0]+'">'+cv(x,"","width:100px;height:140px;")+'<span class="mut">'+x[1]+'</span></div>'}).join("")+'</div>'+
+ '<h2>Отзывы</h2>'+rv.map(function(r){return '<div class="card" style="margin-bottom:8px"><b>'+r[0]+'</b> '+stars(r[1])+'<div>'+r[2]+'</div></div>'}).join("")+
+ '<label>Ваш отзыв</label><textarea id="rt" rows="3" placeholder="Что вам понравилось?"></textarea><div class="err">'+S.err+'</div><button class="w" data-a="rev">Опубликовать отзыв</button>'+(S.sheet?sheet(b):"")+'</main>'+nav("")},
+mine:function(){var t=S.tab,ids=L[t]?S.lists[t]:(S.shelves[t]||[]);return '<main><div class="top"><h1>Мои книги</h1><button class="i p" data-a="newshelf">+</button></div>'+
+ '<div class="chips h" style="margin-bottom:12px">'+Object.keys(L).concat(Object.keys(S.shelves)).map(function(k){return '<button class="ch '+(t==k?"on":"")+'" data-a="tab" data-v="'+k+'">'+(L[k]||k)+' ('+(L[k]?S.lists[k]:S.shelves[k]).length+')</button>'}).join("")+'</div>'+
+ (ids.length?ids.map(function(i){var b=bk(i);return '<div class="card" style="margin-bottom:10px"><div class="row" style="margin:0" data-a="open" data-v="'+i+'">'+cv(b)+'<div class="t"><b>'+b[1]+'</b><span class="mut">'+b[2]+'</span>'+(S.rate[i]?'<div>'+stars(S.rate[i])+' ваша оценка</div>':'')+'</div></div><div class="chips" style="margin-top:8px">'+(L[t]?Object.keys(L).filter(function(k){return k!=t}).map(function(k){return '<button class="ch" data-a="move" data-v="'+i+':'+k+'">→ '+L[k]+'</button>'}).join(""):"")+'<button class="ch" data-a="rm" data-v="'+i+'">Убрать</button></div></div>'}).join(""):'<p class="mut">Здесь пока пусто. Добавьте книги из рекомендаций или поиска.</p>')+
+ '<div style="margin-top:16px"><button class="w" data-a="share">Поделиться списком</button></div>'+(S.sheet==2?'<div class="sheet"><div><h2 style="margin-top:0">Новая полка</h2><input id="ns" placeholder="Например, На лето"><div style="height:12px"></div><button class="p w" data-a="mk">Создать</button></div></div>':"")+'</main>'+nav("mine")},
+prof:function(){return '<main><h1>Профиль</h1><div class="card"><b>'+S.user+'</b><p class="mut">Любимые жанры: '+(S.prefs.join(", ")||"не выбраны")+'</p><p class="mut">Прочитано книг: '+S.lists.done.length+' · Хочу прочитать: '+S.lists.want.length+'</p></div><div style="height:12px"></div><button class="w" data-a="go" data-v="onb">Изменить вкусы</button><div style="height:12px"></div><button class="w" data-a="out">Выйти</button></main>'+nav("prof")}};
+function res(){var q=S.q.toLowerCase(),r=B.filter(function(b){return(!q||(b[1]+" "+b[2]).toLowerCase().indexOf(q)>-1)&&(!S.g||b[3].indexOf(S.g)>-1)&&(!S.f||b[4].indexOf(S.f)>-1)});
+ return '<p class="mut">Найдено: '+r.length+'</p>'+r.map(function(b){return '<div class="row card" data-a="open" data-v="'+b[0]+'">'+cv(b)+'<div class="t"><b>'+b[1]+'</b><span class="mut">'+b[2]+'</span><div>'+stars(b[5])+'</div><span class="mut">'+b[4].join(" · ")+'</span></div><button class="i p" data-a="add" data-v="'+b[0]+'">'+(status(b[0])?"✓":"+")+'</button></div>'}).join("")}
+function sheet(b){var st=status(b[0]);return '<div class="sheet" data-a="close"><div data-a="none"><h2 style="margin-top:0">Добавить в список</h2><div class="chips">'+Object.keys(L).map(function(k){return '<button class="ch '+(st==k?"on":"")+'" data-a="setst" data-v="'+k+'">'+L[k]+'</button>'}).join("")+'</div>'+(Object.keys(S.shelves).length?'<h2>Мои полки</h2><div class="chips">'+Object.keys(S.shelves).map(function(k){return '<button class="ch '+(S.shelves[k].indexOf(b[0])>-1?"on":"")+'" data-a="shelf" data-v="'+k+'">'+k+'</button>'}).join("")+'</div>':"")+'<h2>Новая полка</h2><input id="ns" placeholder="Например, На лето"><div style="height:10px"></div><button class="w" data-a="mkadd">Создать и добавить</button></div></div>'}
+function R(){var a=document.getElementById("app");a.innerHTML=V[S.view]()+(S.toast?'<div class="toast">'+S.toast+'</div>':"")}
+function val(id){var e=document.getElementById(id);return e?e.value.trim():""}
+var A={
+go:function(v){S.back=(S.view=="book"?S.back:S.view);go(v)},
+mode:function(v){S.mode=v;S.err="";R()},
+auth:function(){var e=val("em"),p=val("pw");if(e.indexOf("@")<1||e.indexOf(".")<0){S.err="Введите корректный e-mail";return R()}if(p.length<4){S.err="Пароль должен быть не короче 4 символов";return R()}
+ var n=S.mode=="up";S.user=e;save();go(n?"onb":"home")},
+reset:function(){var e=val("em2");if(e.indexOf("@")<1){S.err="Введите корректный e-mail";return R()}S.view="login";tst("Ссылка для восстановления отправлена на "+e)},
+pref:function(v){var i=S.prefs.indexOf(v);i>-1?S.prefs.splice(i,1):S.prefs.push(v);R()},
+fav:function(v){v=+v;var i=S.favs.indexOf(v);i>-1?S.favs.splice(i,1):S.favs.push(v);R()},
+onbdone:function(){save();go("home")},
+mood:function(v){S.mood=S.mood==v?null:v;R()},
+like:function(v){v=+v;if(S.liked.indexOf(v)<0)S.liked.push(v);S.hidden.push(v);save();tst("Учтём при следующих рекомендациях")},
+hide:function(v){S.hidden.push(+v);save();tst("Больше не покажем эту книгу")},
+theme:function(v){S.theme=v;S.back="theme";go("theme")},
+open:function(v){S.back=S.view=="book"?S.back:S.view;S.book=+v;S.sheet=0;go("book")},
+add:function(v){v=+v;if(status(v)){return}setSt(v,"want");document.getElementById("res").innerHTML=res();tst("Добавлено в «Хочу прочитать»")},
+sheet:function(){S.sheet=1;R()},close:function(){S.sheet=0;R()},none:function(){},
+setst:function(v){setSt(S.book,v);S.sheet=0;tst("Книга в списке «"+L[v]+"»")},
+shelf:function(v){var a=S.shelves[v],i=a.indexOf(S.book);i>-1?a.splice(i,1):a.push(S.book);save();R()},
+mkadd:function(){var n=val("ns");if(!n)return;if(!S.shelves[n])S.shelves[n]=[];S.shelves[n].push(S.book);S.sheet=0;save();tst("Полка «"+n+"» создана")},
+rate:function(v){S.rate[S.book]=+v;save();R()},
+rev:function(){var t=val("rt");if(t.length<3){S.err="Напишите хотя бы пару слов";return R()}(S.rev[S.book]=S.rev[S.book]||[]).unshift(["Вы",S.rate[S.book]||5,t]);S.err="";save();R()},
+tab:function(v){S.tab=v;R()},
+move:function(v){var p=v.split(":");setSt(+p[0],p[1]);R()},
+rm:function(v){v=+v;if(L[S.tab])setSt(v,null);else S.shelves[S.tab]=S.shelves[S.tab].filter(function(x){return x!=v});save();R()},
+newshelf:function(){S.sheet=2;R()},
+mk:function(){var n=val("ns");if(!n)return;if(!S.shelves[n])S.shelves[n]=[];S.tab=n;S.sheet=0;save();R()},
+share:function(){var t=S.tab,ids=L[t]?S.lists[t]:S.shelves[t],tx="Моя подборка «"+(L[t]||t)+"»: "+ids.map(function(i){return bk(i)[1]}).join(", ");cp(tx)},
+share1:function(){var b=bk(S.book);cp("Рекомендую книгу «"+b[1]+"» ("+b[2]+") — SmartShelf")},
+out:function(){S.user=null;S.mode="in";S.view="login";save();R()}};
+function cp(t){try{navigator.clipboard.writeText(t).then(function(){tst("Текст скопирован")},function(){tst(t)})}catch(e){tst(t)}}
+document.addEventListener("click",function(e){var t=e.target.closest("[data-a]");if(!t)return;if(t.dataset.a=="close"&&e.target!==t)return;A[t.dataset.a](t.dataset.v)});
+document.addEventListener("input",function(e){if(e.target.id=="q"){S.q=e.target.value;document.getElementById("res").innerHTML=res()}});
+document.addEventListener("change",function(e){if(e.target.id=="fg"||e.target.id=="ff"){S.g=val("fg");S.f=val("ff");document.getElementById("res").innerHTML=res()}});
+load();S.view=S.user?"home":"login";R();
+</script></body></html>
