@@ -7,7 +7,7 @@
 
 ## 1. Ссылка на итоговую презентацию
 
-- Презентация (17 слайдов): [assets/SmartShelf_presentation.pptx](assets/SmartShelf__.pptx)
+- Презентация (17 слайдов): [assets/SmartShelf__.pptx](assets/SmartShelf__.pptx)
 
 ## 2. Роли и вклад участников
 
