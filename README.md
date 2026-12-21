@@ -38,7 +38,7 @@
 | [scripts/](scripts/) | Вспомогательные скрипты проекта |
 
 Итоговый отчёт: [practical-works/practical-work-08/report.md](practical-works/practical-work-08/report.md).
-Итоговая презентация: [practical-works/practical-work-08/assets/SmartShelf_presentation.pptx](practical-works/practical-work-08/assets/SmartShelf__.pptx).
+Итоговая презентация: [practical-works/practical-work-08/assets/SmartShelf__.pptx](practical-works/practical-work-08/assets/SmartShelf__.pptx).
 
 ## Статус
 
